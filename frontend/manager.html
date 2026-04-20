@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        header {
+            background: #667eea;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 {
+            font-size: 24px;
+        }
+        .logout-btn {
+            background: #5568d3;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        .employee-list {
+            list-style: none;
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .employee-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .employee-item:hover {
+            background: #f8f9fa;
+        }
+        .employee-item.selected {
+            background: #e7f3ff;
+            border-left: 3px solid #667eea;
+        }
+        .employee-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .employee-name {
+            font-weight: bold;
+            color: #333;
+        }
+        .employee-role {
+            font-size: 12px;
+            color: #666;
+        }
+        .employee-id {
+            font-size: 14px;
+            color: #667eea;
+            font-weight: bold;
+        }
+        .role-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            background: #e9ecef;
+            color: #495057;
+            margin-left: 10px;
+        }
+        .empty {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .selected-employee {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+        .task-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .task-table th, .task-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .task-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #333;
+        }
+        .task-table tr:hover {
+            background: #f8f9fa;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-todo {
+            background: #ffc107;
+            color: #333;
+        }
+        .status-in_progress {
+            background: #17a2b8;
+            color: white;
+        }
+        .status-done {
+            background: #28a745;
+            color: white;
+        }
+        .type-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Manager Dashboard</h1>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </header>
+
+    <div class="container">
+        <div class="section">
+            <h2>Task Overview</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalTasks">0</div>
+                    <div class="stat-label">Total Tasks</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="todoTasks">0</div>
+                    <div class="stat-label">To Do</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="progressTasks">0</div>
+                    <div class="stat-label">In Progress</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="doneTasks">0</div>
+                    <div class="stat-label">Done</div>
+                </div>
+            </div>
+            <button onclick="loadAllTasks()">Refresh Tasks</button>
+        </div>
+
+        <div class="section">
+            <h2>All Tasks</h2>
+            <table class="task-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Task</th>
+                        <th>Employee</th>
+                        <th>Type</th>
+                        <th>Project</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                    </tr>
+                </thead>
+                <tbody id="taskTableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Assign New Task</h2>
+            <div class="two-col">
+                <div>
+                    <div class="form-group">
+                        <label>Task Type</label>
+                        <select id="taskType" onchange="loadEmployeesByType()">
+                            <option value="">Select Task Type</option>
+                            <option value="FRONTEND">Frontend Task</option>
+                            <option value="BACKEND">Backend Task</option>
+                            <option value="TESTER">Testing Task</option>
+                            <option value="DEVOPS">DevOps Task</option>
+                            <option value="MARKETING">Marketing Task</option>
+                            <option value="DESIGNER">Design Task</option>
+                            <option value="OTHER">Other Task</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Task Title</label>
+                        <input id="taskTitle" placeholder="Enter task title">
+                    </div>
+                    <div class="form-group">
+                        <label>Task Description</label>
+                        <input id="taskDescription" placeholder="Enter task description">
+                    </div>
+                    <div class="form-group">
+                        <label>Project</label>
+                        <select id="projectId">
+                            <option value="">Select a project</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label>Select Employee (showing only matching role)</label>
+                        <div id="selectedEmployee" class="selected-employee" style="display: none;">
+                            <strong>Selected:</strong> <span id="selectedEmpName"></span>
+                            <span id="selectedEmpRole" class="role-badge"></span>
+                            <br><small>ID: <span id="selectedEmpId"></span></small>
+                        </div>
+                        <ul id="employeeList" class="employee-list"></ul>
+                    </div>
+                </div>
+            </div>
+            <button onclick="assignTask()" id="assignBtn" disabled>Assign Task</button>
+            <button onclick="clearSelection()">Clear Selection</button>
+        </div>
+
+        <div class="section">
+            <h2>All Projects</h2>
+            <button onclick="loadProjects()">Refresh</button>
+            <ul id="projectList" class="employee-list" style="max-height: 150px;"></ul>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = 'http://localhost:8080';
+        let selectedEmployeeId = null;
+        let allTasks = [];
+        let allProjects = [];
+        let allUsers = [];
+
+        function getUser() {
+            const user = localStorage.getItem('user');
+            if (!user) {
+                location.href = 'login.html';
+                return null;
+            }
+            return JSON.parse(user);
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            location.href = 'login.html';
+        }
+
+        function showError(msg) {
+            alert(msg);
+        }
+
+        function init() {
+            loadProjects();
+            loadAllTasks();
+            loadAllUsers();
+        }
+
+        function getTaskTypeLabel(type) {
+            const types = {
+                'FRONTEND': 'Frontend',
+                'BACKEND': 'Backend',
+                'TESTER': 'Testing',
+                'DEVOPS': 'DevOps',
+                'MARKETING': 'Marketing',
+                'DESIGNER': 'Design',
+                'OTHER': 'Other'
+            };
+            return types[type] || type;
+        }
+
+        function getStatusLabel(status) {
+            if (status === 'TODO') return 'TO DO';
+            if (status === 'IN_PROGRESS') return 'IN PROGRESS';
+            return status;
+        }
+
+        function getStatusClass(status) {
+            if (status === 'TODO') return 'status-todo';
+            if (status === 'IN_PROGRESS') return 'status-in_progress';
+            if (status === 'DONE') return 'status-done';
+            return 'status-todo';
+        }
+
+        function loadAllUsers() {
+            fetch(BASE_URL + '/admin/users')
+            .then(res => res.json())
+            .then(users => {
+                allUsers = users;
+            })
+            .catch(err => console.error(err));
+        }
+
+        function loadProjects() {
+            fetch(BASE_URL + '/manager/projects')
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load projects');
+                return res.json();
+            })
+            .then(projects => {
+                allProjects = projects;
+                const list = document.getElementById('projectList');
+                const select = document.getElementById('projectId');
+                list.innerHTML = '';
+                select.innerHTML = '<option value="">Select a project</option>';
+
+                if (projects.length === 0) {
+                    list.innerHTML = '<li class="empty">No projects yet</li>';
+                    return;
+                }
+
+                projects.forEach(p => {
+                    const li = document.createElement('li');
+                    li.className = 'employee-item';
+                    li.innerHTML = `<span><strong>${p.id}</strong> - ${p.name}</span>`;
+                    list.appendChild(li);
+
+                    const option = document.createElement('option');
+                    option.value = p.id;
+                    option.textContent = p.name;
+                    select.appendChild(option);
+                });
+            })
+            .catch(err => showError(err.message));
+        }
+
+        function loadAllTasks() {
+            fetch(BASE_URL + '/manager/tasks')
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load tasks');
+                return res.json();
+            })
+            .then(tasks => {
+                allTasks = tasks;
+                const tbody = document.getElementById('taskTableBody');
+                tbody.innerHTML = '';
+
+                let todoCount = 0, progressCount = 0, doneCount = 0;
+
+                if (tasks.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="empty">No tasks yet</td></tr>';
+                } else {
+                    tasks.forEach(task => {
+                        if (task.status === 'TODO') todoCount++;
+                        if (task.status === 'IN_PROGRESS') progressCount++;
+                        if (task.status === 'DONE') doneCount++;
+
+                        const emp = allUsers.find(u => u.id === task.userId);
+                        const proj = allProjects.find(p => p.id === task.projectId);
+                        const empName = emp ? (emp.fullName || emp.username) : 'Unknown';
+                        const projName = proj ? proj.name : 'Unknown';
+
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${task.id}</td>
+                            <td>${task.title}</td>
+                            <td>${empName} (ID: ${task.userId})</td>
+                            <td><span class="type-badge">${getTaskTypeLabel(task.taskType)}</span></td>
+                            <td>${projName}</td>
+                            <td><span class="status-badge ${getStatusClass(task.status)}">${getStatusLabel(task.status)}</span></td>
+                            <td>${task.createdAt ? new Date(task.createdAt).toLocaleDateString() : '-'}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                document.getElementById('totalTasks').textContent = tasks.length;
+                document.getElementById('todoTasks').textContent = todoCount;
+                document.getElementById('progressTasks').textContent = progressCount;
+                document.getElementById('doneTasks').textContent = doneCount;
+            })
+            .catch(err => showError(err.message));
+        }
+
+        function loadEmployeesByType() {
+            const taskType = document.getElementById('taskType').value;
+            const list = document.getElementById('employeeList');
+            const assignBtn = document.getElementById('assignBtn');
+            
+            selectedEmployeeId = null;
+            document.getElementById('selectedEmployee').style.display = 'none';
+            assignBtn.disabled = true;
+
+            if (!taskType) {
+                list.innerHTML = '<li class="empty">Select a task type to see employees</li>';
+                return;
+            }
+
+            fetch(BASE_URL + '/manager/employees/tasktype/' + taskType)
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load employees');
+                return res.json();
+            })
+            .then(employees => {
+                list.innerHTML = '';
+                
+                if (employees.length === 0) {
+                    list.innerHTML = '<li class="empty">No employees with this role</li>';
+                    return;
+                }
+
+                employees.forEach(emp => {
+                    const li = document.createElement('li');
+                    li.className = 'employee-item';
+                    li.dataset.id = emp.id;
+                    li.innerHTML = `
+                        <div class="employee-info">
+                            <span class="employee-name">${emp.fullName || emp.username}</span>
+                            <span class="employee-role">${getTaskTypeLabel(emp.employeeRole)}</span>
+                        </div>
+                        <span class="employee-id">ID: ${emp.id}</span>
+                    `;
+                    li.onclick = () => selectEmployee(emp);
+                    list.appendChild(li);
+                });
+            })
+            .catch(err => showError(err.message));
+        }
+
+        function selectEmployee(emp) {
+            selectedEmployeeId = emp.id;
+            
+            document.querySelectorAll('.employee-item').forEach(item => item.classList.remove('selected'));
+            document.querySelector(`.employee-item[data-id="${emp.id}"]`).classList.add('selected');
+            
+            const selectedDiv = document.getElementById('selectedEmployee');
+            selectedDiv.style.display = 'block';
+            document.getElementById('selectedEmpName').textContent = emp.fullName || emp.username;
+            document.getElementById('selectedEmpRole').textContent = getTaskTypeLabel(emp.employeeRole);
+            document.getElementById('selectedEmpId').textContent = emp.id;
+            
+            document.getElementById('assignBtn').disabled = false;
+        }
+
+        function clearSelection() {
+            selectedEmployeeId = null;
+            document.getElementById('selectedEmployee').style.display = 'none';
+            document.getElementById('employeeList').innerHTML = '<li class="empty">Select a task type to see employees</li>';
+            document.getElementById('taskType').value = '';
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDescription').value = '';
+            document.getElementById('projectId').value = '';
+            document.getElementById('assignBtn').disabled = true;
+        }
+
+        function assignTask() {
+            const taskType = document.getElementById('taskType').value;
+            const title = document.getElementById('taskTitle').value.trim();
+            const description = document.getElementById('taskDescription').value.trim();
+            const projectId = document.getElementById('projectId').value;
+
+            if (!taskType || !title || !projectId || !selectedEmployeeId) {
+                showError('Please fill all fields and select an employee');
+                return;
+            }
+
+            const task = {
+                title: title,
+                description: description,
+                userId: parseInt(selectedEmployeeId),
+                projectId: parseInt(projectId),
+                taskType: taskType
+            };
+
+            fetch(BASE_URL + '/manager/task', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(task)
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to assign task');
+                return res.json();
+            })
+            .then(task => {
+                clearSelection();
+                loadAllTasks();
+                alert('Task assigned successfully!');
+            })
+            .catch(err => showError(err.message));
+        }
+
+        const user = getUser();
+        if (user && user.role === 'PROJECT_MANAGER') {
+            init();
+        } else {
+            logout();
+        }
+    </script>
+</body>
+</html>
